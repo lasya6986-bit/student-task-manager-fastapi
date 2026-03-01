@@ -1,3 +1,4 @@
+from database import conn,cursor
 from fastapi import FastAPI
 from pydantic import BaseModel
 
@@ -17,11 +18,23 @@ def read_root():
 
 @app.get("/tasks")
 def get_tasks():
-    return {"tasks": tasks}
+    cursor.execute("Select * from tasks")
+    rows=cursor.fetchall()
+
+    tasks_list=[]
+    for row in rows:
+        tasks_list.append({
+            "id":row[0],
+            "title":row[1],
+             "description":row[2],
+             "completed":bool(row[3])
+        })
+    return {"tasks": tasks_list}    
 
 @app.post("/tasks")
 def create_task(task: Task):
-    tasks.append(task)
+    cursor.execute("Insert into tasks(id,title,description,completed) values (?,?,?,?)",(task.id,task.title,task.description,task.completed))
+    conn.commit()
     return {"message": "Task created successfully", "task": task}
 
 @app.put("/tasks/{task_id}")
