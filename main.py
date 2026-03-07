@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 app = FastAPI()
-tasks = []
+
 
 # Define the task structure
 class Task(BaseModel):
@@ -39,16 +39,17 @@ def create_task(task: Task):
 
 @app.put("/tasks/{task_id}")
 def update_task(task_id: int, updated_task: Task):
-    for i, task in enumerate(tasks):
-        if task.id == task_id:
-            tasks[i] = updated_task
-            return {"message": "Task updated", "task": updated_task}
-    return {"error": "Task not found"}
+    cursor.execute("UPDATE tasks SET title=?,description=?,completed=? WHERE id=?",(updated_task.title,updated_task.description,updated_task.completed,task_id))
+    conn.commit()
+  
+    return {"message":"Task updated Successfully"}
+
+
 
 @app.delete("/tasks/{task_id}")
 def delete_task(task_id: int):
-    for i, task in enumerate(tasks):
-        if task.id == task_id:
-            tasks.pop(i)
-            return {"message": "Task deleted"}
-    return {"error": "Task not found"}
+    cursor.execute("Delete from tasks where id=?",(task_id,))
+    conn.commit()
+    if(cursor.rowcount==0):
+        return {"error":"Task not found"}
+    return {"message":"Task deleted Successfully"}
