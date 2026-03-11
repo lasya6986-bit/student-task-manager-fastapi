@@ -53,3 +53,12 @@ def delete_task(task_id: int):
     if(cursor.rowcount==0):
         return {"error":"Task not found"}
     return {"message":"Task deleted Successfully"}
+
+@app.get("/tasks/{task_id}")
+def get_task(task_id: int):
+    cursor.execute("Select * from tasks where id=?",(task_id,))
+    
+    row=cursor.fetchone()
+    if row is None:
+        return{"error":"Task not found!!"}
+    return{"id":row[0],"title":row[1],"description":row[2],"Completed status":bool(row[3])}  
